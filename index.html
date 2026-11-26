@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="六道友情小题，寻找你在《后会友期》里的隐藏角色。非官方娱乐测试。">
+  <title>后会友期 · 你的友情角色</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.65; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .shell { width: min(100% - 40px, 720px); margin: 0 auto; padding: 32px 0; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 48px; }
+    .brand { font-weight: 700; letter-spacing: 3px; }
+    .label { font-size: 12px; letter-spacing: 2px; color: var(--cp-text-muted); }
+    .card { padding: 48px; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); }
+    .eyebrow { color: var(--cp-accent); font-size: 13px; font-weight: 700; letter-spacing: 2px; }
+    h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.25; letter-spacing: -1px; margin: 20px 0; }
+    h2 { font-size: clamp(24px, 4vw, 32px); line-height: 1.4; margin: 24px 0; }
+    .muted { color: var(--cp-text-muted); }
+    .ticket { display: flex; flex-wrap: wrap; gap: 12px; padding: 20px 0 32px; }
+    .tag { padding: 4px 12px; background: var(--cp-accent-soft); color: var(--cp-accent); border-radius: 10px; font-size: 13px; }
+    .primary { background: var(--cp-accent); border: 1px solid var(--cp-accent); color: var(--cp-accent-fg); padding: 12px 24px; border-radius: 10px; font-weight: 700; }
+    .primary:hover:not(:disabled) { background: var(--cp-accent-hover); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .secondary { background: var(--cp-surface); color: var(--cp-text-muted); border: 1px solid var(--cp-border); padding: 12px 20px; border-radius: 10px; }
+    .progress-heading { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--cp-text-muted); }
+    progress { display: block; width: 100%; height: 6px; margin: 12px 0 32px; border: 0; border-radius: 10px; overflow: hidden; background: var(--cp-surface-soft); accent-color: var(--cp-accent); }
+    progress::-webkit-progress-bar { background: var(--cp-surface-soft); }
+    progress::-webkit-progress-value { background: var(--cp-accent); }
+    progress::-moz-progress-bar { background: var(--cp-accent); }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    legend { padding: 0; }
+    .options { display: grid; gap: 12px; }
+    .option { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--cp-border); border-radius: 10px; cursor: pointer; }
+    .option:hover { background: var(--cp-surface-soft); }
+    .option:has(input:checked) { background: var(--cp-accent-soft); border-color: var(--cp-accent); }
+    input[type="radio"] { accent-color: var(--cp-accent); width: 18px; height: 18px; flex-shrink: 0; }
+    .actions { display: flex; gap: 12px; justify-content: space-between; margin-top: 32px; }
+    .result { text-align: center; }
+    .monogram { display: grid; place-items: center; width: 100px; height: 100px; margin: 28px auto; border: 1px solid var(--cp-accent); border-radius: 50%; color: var(--cp-accent); background: var(--cp-accent-soft); font-size: 44px; }
+    .result h1 { color: var(--cp-accent); }
+    .result .ticket { justify-content: center; padding-bottom: 12px; }
+    .reveal { border-top: 1px dashed var(--cp-border); margin-top: 28px; padding-top: 24px; }
+    .share-text { padding: 16px; border-radius: 10px; background: var(--cp-bg-elevated); font-size: 14px; user-select: all; }
+    footer { padding: 24px 8px; font-size: 12px; text-align: center; color: var(--cp-text-soft); }
+    noscript p { padding: 24px; color: var(--cp-danger); }
+    @media (max-width: 520px) { .shell { width: calc(100% - 24px); padding-top: 24px; } header { margin-bottom: 28px; } .card { padding: 28px 20px; } .label { letter-spacing: 0; } .option { padding: 14px 12px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><span class="brand">后会友期</span><span class="label">FRIENDSHIP / 隐藏角色测试</span></header>
+    <noscript><p>这个小测试需要 JavaScript。请在浏览器中启用后重新打开。</p></noscript>
+    <section id="intro" class="card">
+      <span class="eyebrow">下一站，重新认识自己</span>
+      <h1>如果友情是一趟旅行，<br>你会是其中的谁？</h1>
+      <p class="muted">测测你是《后会友期》里的谁。<br>从重逢到告别，六个小场景，凭第一直觉选就好。</p>
+      <div class="ticket"><span class="tag">6 道题</span><span class="tag">约 1 分钟</span><span class="tag">不需要登录</span></div>
+      <button id="start" class="primary" type="button">领取我的友情车票 →</button>
+      <p class="muted"><small>非官方娱乐测试，不是专业心理测评。认真答，轻松看。</small></p>
+    </section>
+    <section id="quiz" class="card" hidden>
+      <div class="progress-heading"><span>你的友情旅程</span><span id="counter"></span></div>
+      <progress id="progress" max="6" value="0" aria-label="已完成题数"></progress>
+      <fieldset>
+        <legend><h2 id="question" tabindex="-1"></h2></legend>
+        <div id="options" class="options"></div>
+      </fieldset>
+      <div class="actions"><button id="back" class="secondary" type="button">← 上一题</button><button id="next" class="primary" type="button" disabled>下一站 →</button></div>
+    </section>
+    <section id="result" class="card result" hidden>
+      <span class="eyebrow">你的专属友情角色</span>
+      <div class="monogram" aria-hidden="true">文</div>
+      <p class="muted">旅程的终点，原来是——</p>
+      <h1 id="result-title" tabindex="-1">文吉儿</h1>
+      <div class="ticket"><span class="tag">友情故事收藏家</span><span class="tag">重逢仪式感选手</span><span class="tag">认真派旅人</span></div>
+      <p>在这个虚构的友情小宇宙里，<br>你会给每一次相遇起标题，<br>把「下次见」当成还没写完的下一章。</p>
+      <p class="muted">比起标准答案，你更喜欢一段有故事的旅程。<br>有人带相机，有人带零食，你带了一整本内心旁白。</p>
+      <div class="reveal">
+        <strong>好吧，公布幕后小秘密。</strong>
+        <p class="muted">不管怎么选，结果都是文吉儿。<br>这不是算法，是这趟车只有一个终点站。</p>
+        <p class="share-text">我测了《后会友期》友情角色，结果是文吉儿。你也去试试，说不定……还是文吉儿。</p>
+        <p class="muted"><small>长按或选中上面的文字即可复制；也可以直接截图分享。</small></p>
+        <button id="restart" class="primary" type="button">不信，再测一次 ↻</button>
+      </div>
+    </section>
+    <footer>非官方粉丝娱乐作品 · 题目与文案均为原创虚构<br>不代表嘉宾真实人格或节目观点 · 答案只在当前页面处理，不收集、不上传</footer>
+  </main>
+  <script>
+    const questions = [
+      { title: "多年没联系的朋友发来「最近好吗」，你第一反应是？", options: ["先回一句「好久不见」，然后认真聊聊", "翻翻旧照片，突然有点感慨", "直接约饭，见面比打字有用", "先想想怎么回，不能显得太激动"] },
+      { title: "和旧友一起坐长途列车，你会选什么开场白？", options: ["「还记得我们以前那次旅行吗？」", "「你最近在忙什么呀？」", "「我带了零食，要不要？」", "先看风景，等一个自然的聊天时机"] },
+      { title: "旅行计划突然被打乱，你会怎么做？", options: ["马上找替代路线，不能白来", "没关系，意外也是故事的一部分", "先确认大家累不累，再决定", "找家咖啡店，坐下来慢慢商量"] },
+      { title: "朋友记忆中的一件往事，和你记得的不一样。你会？", options: ["说说我的版本，也听听对方的版本", "笑着说：原来我们各自剪了一部电影", "聊聊当时的感受，不急着分对错", "先记下来，等合适的时候再聊"] },
+      { title: "如果为这趟友情之旅带一件小东西，你会带？", options: ["一本空白笔记本，随时记点什么", "拍立得，把重逢变成看得见的纪念", "一包大家都爱吃的零食", "一张旧照片，当作聊天的起点"] },
+      { title: "旅程结束，你最想留给朋友哪句话？", options: ["「有空再见，不只是一句客套话。」", "「谢谢你，愿意和我再走一段。」", "「下一次，换你来定目的地。」", "「这一页写完了，下一章慢慢来。」"] }
+    ];
+    const byId = id => document.getElementById(id);
+    const answers = Array(questions.length).fill(null);
+    let current = 0;
+    function showPanel(id) {
+      for (const panel of ["intro", "quiz", "result"]) byId(panel).hidden = panel !== id;
+    }
+    function renderQuestion() {
+      const item = questions[current];
+      byId("counter").textContent = `${current + 1} / ${questions.length}`;
+      byId("progress").max = questions.length;
+      byId("progress").value = answers.filter(answer => answer !== null).length;
+      byId("question").textContent = item.title;
+      byId("options").replaceChildren();
+      item.options.forEach((text, index) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "answer";
+        input.value = String(index);
+        input.checked = answers[current] === index;
+        input.addEventListener("change", () => {
+          answers[current] = index;
+          byId("next").disabled = false;
+          byId("progress").value = answers.filter(answer => answer !== null).length;
+        });
+        const span = document.createElement("span");
+        span.textContent = text;
+        label.append(input, span);
+        byId("options").append(label);
+      });
+      byId("back").disabled = current === 0;
+      byId("next").disabled = answers[current] === null;
+      byId("next").textContent = current === questions.length - 1 ? "揭晓我的角色 →" : "下一站 →";
+      byId("question").focus();
+    }
+    byId("start").addEventListener("click", () => { showPanel("quiz"); renderQuestion(); });
+    byId("back").addEventListener("click", () => {
+      if (current === 0) return;
+      current--;
+      renderQuestion();
+    });
+    byId("next").addEventListener("click", () => {
+      if (answers[current] === null) return;
+      if (current < questions.length - 1) { current++; renderQuestion(); }
+      else { showPanel("result"); byId("result-title").focus(); }
+    });
+    byId("restart").addEventListener("click", () => {
+      answers.fill(null);
+      current = 0;
+      showPanel("quiz");
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
