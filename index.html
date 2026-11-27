@@ -69,7 +69,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.65; }
     button { font: inherit; cursor: pointer; }
-    button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
     [hidden] { display: none !important; }
     .shell { width: min(100% - 40px, 720px); margin: 0 auto; padding: 32px 0; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 48px; }
@@ -98,6 +98,10 @@
     .option:hover { background: var(--cp-surface-soft); }
     .option:has(input:checked) { background: var(--cp-accent-soft); border-color: var(--cp-accent); }
     input[type="radio"] { accent-color: var(--cp-accent); width: 18px; height: 18px; flex-shrink: 0; }
+    .custom-answer { margin-top: 16px; }
+    .custom-answer label { display: block; margin-bottom: 8px; font-size: 14px; }
+    textarea { display: block; width: 100%; min-height: 112px; padding: 12px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); color: var(--cp-text); font: inherit; font-size: 16px; resize: vertical; }
+    .input-hint { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--cp-text-muted); font-size: 12px; }
     .actions { display: flex; gap: 12px; justify-content: space-between; margin-top: 32px; }
     .result { text-align: center; }
     .monogram { display: grid; place-items: center; width: 100px; height: 100px; margin: 28px auto; border: 1px solid var(--cp-accent); border-radius: 50%; color: var(--cp-accent); background: var(--cp-accent-soft); font-size: 44px; }
@@ -112,12 +116,12 @@
 </head>
 <body>
   <main class="shell">
-    <header><span class="brand">后会友期</span><span class="label">FRIENDSHIP / 隐藏角色测试</span></header>
+    <header><span class="brand">后会友期</span><span class="label">AI 风格 / 趣味友情分析</span></header>
     <noscript><p>这个小测试需要 JavaScript。请在浏览器中启用后重新打开。</p></noscript>
     <section id="intro" class="card">
       <span class="eyebrow">下一站，重新认识自己</span>
       <h1>如果友情是一趟旅行，<br>你会是其中的谁？</h1>
-      <p class="muted">测测你是《后会友期》里的谁。<br>从重逢到告别，六个小场景，凭第一直觉选就好。</p>
+      <p class="muted">测测你是《后会友期》里的谁。<br>从重逢到告别，六个小场景，凭第一直觉选就好。<br>选项不合心意？也可以自己写答案。</p>
       <div class="ticket"><span class="tag">6 道题</span><span class="tag">约 1 分钟</span><span class="tag">不需要登录</span></div>
       <button id="start" class="primary" type="button">领取我的友情车票 →</button>
       <p class="muted"><small>非官方娱乐测试，不是专业心理测评。认真答，轻松看。</small></p>
@@ -128,11 +132,16 @@
       <fieldset>
         <legend><h2 id="question" tabindex="-1"></h2></legend>
         <div id="options" class="options"></div>
+        <div id="custom-answer" class="custom-answer" hidden>
+          <label for="answer-text">用你自己的话回答</label>
+          <textarea id="answer-text" maxlength="300" placeholder="没有标准答案，写下你的第一直觉……" aria-describedby="answer-hint answer-count"></textarea>
+          <div class="input-hint"><span id="answer-hint">输入内容后即可继续；只在本页处理</span><span id="answer-count">0 / 300</span></div>
+        </div>
       </fieldset>
       <div class="actions"><button id="back" class="secondary" type="button">← 上一题</button><button id="next" class="primary" type="button" disabled>下一站 →</button></div>
     </section>
     <section id="result" class="card result" hidden>
-      <span class="eyebrow">你的专属友情角色</span>
+      <span class="eyebrow">AI 风格解读 · 你的友情角色</span>
       <div class="monogram" aria-hidden="true">文</div>
       <p class="muted">旅程的终点，原来是——</p>
       <h1 id="result-title" tabindex="-1">文吉儿</h1>
@@ -146,7 +155,7 @@
         <button id="restart" class="primary" type="button">再测一次 ↻</button>
       </div>
     </section>
-    <footer>非官方粉丝娱乐作品 · 题目与文案均为原创虚构<br>不代表嘉宾真实人格或节目观点 · 答案只在当前页面处理，不收集、不上传</footer>
+    <footer>非官方粉丝娱乐作品 · 题目与文案均为原创虚构<br>AI 风格为本地娱乐模拟，不调用 AI 服务，不代表嘉宾真实人格或节目观点<br>答案只在当前页面处理，不收集、不上传</footer>
   </main>
   <script>
     const questions = [
@@ -158,8 +167,20 @@
       { title: "旅程结束，你最想留给朋友哪句话？", options: ["「有空再见，不只是一句客套话。」", "「谢谢你，愿意和我再走一段。」", "「下一次，换你来定目的地。」", "「这一页写完了，下一章慢慢来。」"] }
     ];
     const byId = id => document.getElementById(id);
+    const CUSTOM_OPTION = 4;
     const answers = Array(questions.length).fill(null);
+    const customAnswers = Array(questions.length).fill("");
     let current = 0;
+    function hasAnswer(index) {
+      return answers[index] !== null &&
+        (answers[index] !== CUSTOM_OPTION || customAnswers[index].trim().length > 0);
+    }
+    function updateAnswerState() {
+      byId("next").disabled = !hasAnswer(current);
+      byId("progress").value = answers.filter((_, index) => hasAnswer(index)).length;
+      byId("custom-answer").hidden = answers[current] !== CUSTOM_OPTION;
+      byId("answer-count").textContent = `${customAnswers[current].length} / 300`;
+    }
     function showPanel(id) {
       for (const panel of ["intro", "quiz", "result"]) byId(panel).hidden = panel !== id;
     }
@@ -167,10 +188,9 @@
       const item = questions[current];
       byId("counter").textContent = `${current + 1} / ${questions.length}`;
       byId("progress").max = questions.length;
-      byId("progress").value = answers.filter(answer => answer !== null).length;
       byId("question").textContent = item.title;
       byId("options").replaceChildren();
-      item.options.forEach((text, index) => {
+      [...item.options, "都不符合，我自己写答案"].forEach((text, index) => {
         const label = document.createElement("label");
         label.className = "option";
         const input = document.createElement("input");
@@ -180,19 +200,24 @@
         input.checked = answers[current] === index;
         input.addEventListener("change", () => {
           answers[current] = index;
-          byId("next").disabled = false;
-          byId("progress").value = answers.filter(answer => answer !== null).length;
+          updateAnswerState();
+          if (index === CUSTOM_OPTION) byId("answer-text").focus();
         });
         const span = document.createElement("span");
         span.textContent = text;
         label.append(input, span);
         byId("options").append(label);
       });
+      byId("answer-text").value = customAnswers[current];
       byId("back").disabled = current === 0;
-      byId("next").disabled = answers[current] === null;
-      byId("next").textContent = current === questions.length - 1 ? "揭晓我的角色 →" : "下一站 →";
+      updateAnswerState();
+      byId("next").textContent = current === questions.length - 1 ? "查看友情解读 →" : "下一站 →";
       byId("question").focus();
     }
+    byId("answer-text").addEventListener("input", () => {
+      customAnswers[current] = byId("answer-text").value;
+      updateAnswerState();
+    });
     byId("start").addEventListener("click", () => { showPanel("quiz"); renderQuestion(); });
     byId("back").addEventListener("click", () => {
       if (current === 0) return;
@@ -200,12 +225,13 @@
       renderQuestion();
     });
     byId("next").addEventListener("click", () => {
-      if (answers[current] === null) return;
+      if (!hasAnswer(current)) return;
       if (current < questions.length - 1) { current++; renderQuestion(); }
       else { showPanel("result"); byId("result-title").focus(); }
     });
     byId("restart").addEventListener("click", () => {
       answers.fill(null);
+      customAnswers.fill("");
       current = 0;
       showPanel("quiz");
       renderQuestion();
